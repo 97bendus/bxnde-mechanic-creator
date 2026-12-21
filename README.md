@@ -2,16 +2,16 @@
 
 # bxnde-mechanic-creator
 
-**Mechanic workshops built in game: tuning, engine swaps, dyno, wear, lifts, tablet and 56 own props.**
+**Mechanic workshops built in game: tuning cart, real part installation, engine swaps, dyno, wear, lifts and a tablet.**
 
-![version](https://img.shields.io/badge/version-0.1.0-3b82f6?style=for-the-badge) ![FiveM](https://img.shields.io/badge/FiveM-resource-f97316?style=for-the-badge) ![frameworks](https://img.shields.io/badge/frameworks-QBCore%20%2F%20Qbox%20%2F%20ESX-22c55e?style=for-the-badge) ![languages](https://img.shields.io/badge/languages-HU%20%2F%20EN-a855f7?style=for-the-badge) ![config](https://img.shields.io/badge/config-in%20game-0ea5e9?style=for-the-badge)
+![version](https://img.shields.io/badge/version-0.3.0-3b82f6?style=for-the-badge) ![FiveM](https://img.shields.io/badge/FiveM-resource-f97316?style=for-the-badge) ![frameworks](https://img.shields.io/badge/frameworks-QBCore%20%2F%20Qbox%20%2F%20ESX-22c55e?style=for-the-badge) ![languages](https://img.shields.io/badge/languages-HU%20%2F%20EN-a855f7?style=for-the-badge) ![config](https://img.shields.io/badge/config-in%20game-0ea5e9?style=for-the-badge)
 
 </div>
 
 > [!NOTE]
 > This repository is the public documentation of the resource. The resource itself is distributed through the Cfx.re asset escrow; its source code is not public.
 
-A full mechanic workshop system for FiveM. Workshops, points, prices, engines and every feature are built in game on `/mechaniccreator`, with no config file. The script brings 56 own props (lifts, engine hoist, dyno, workbench, tool chests, engines...), so no extra map is needed.
+A full mechanic workshop system for FiveM. Workshops, points, prices, engines and every feature are built in game on `/mechanic_config` and `/mechanic_creator`, with no config file. The script brings 95 own props (lifts, engine hoist, dyno, workbench, tool chests, engines...), so no extra map is needed.
 
 ## Features
 
@@ -21,7 +21,12 @@ A full mechanic workshop system for FiveM. Workshops, points, prices, engines an
 - **Ownership**: job workshops (framework jobs and grades), player owned workshops that can be bought, public or closed
 - **Grades with rights**: tablet, orders, install, service, engines, invoices, storage, garage, crafting, purchasing, finance, staff, settings
 - **Tuning menu** on the right side with a live preview and camera: every body / interior mod, performance, wheels (all types),
-  RGB + base paint + pearl, xenon, neon, tint, plate, livery, extras, repair and wash
+  RGB + base paint + pearl, xenon, neon, tint, plate, livery, extras, repair and wash; a **cart** for many parts at once
+  (grouped by category, subtotal, discount, estimated work time, confirm page)
+- **Real installation**: the mechanic carries every part (old part off, to the old parts point, new part from the shelf, fit),
+  wheel by wheel, with animations, tools, sounds and a cinematic camera; paint jobs with the spray gun in a paint zone
+- **Task panel** on the right side that always says what to do now, with the steps, the items of the order, the keys and a
+  tutorial for every step until the mechanic did it once; 3D texts show the vehicle, the shelf and the old parts point
 - **Pricing**: fixed, percentage of the vehicle value (class or model value), or both; level multiplier, discount, price multiplier, tax
 - **Work orders**: automatic (self service when there are not enough mechanics), always mechanic or always instant;
   the customer pays first, the workshop gets the money when the mechanic finishes; refund on cancel or expiry; commission
@@ -37,10 +42,11 @@ A full mechanic workshop system for FiveM. Workshops, points, prices, engines an
 - **Stance** (ride height, track width, camber, wheel size) and **neon light controller** (static, pulse, rainbow, strobe, police, beat)
 - **Driving**: wheel loss in hard crashes, brake heat, nitrous HUD on the right side
 - **Car lifts** that move, synced for everyone
-- **Tablet**: overview with charts, work orders, calls, engines, invoices, history, staff (hire / grade / fire), finance and ledger, workshop settings
+- **Tablet** in the hands with an animation, the camera turns to the player and the page opens on the right side: overview with charts, work orders, calls, engines, invoices, history, staff (hire / grade / fire), finance and ledger, workshop settings
 - **Items**: tablet, repair kit, advanced repair kit, tyre kit, duct tape, sponge, nitrous bottle, OBD scanner, light controller, stance kit, spare wheel
 - **Crafting**, **parts counter** (default goods or own list per workshop), **storages**, **work vehicle garage**, **car wash**, **scrapyard**
-- **NPC customers** with damaged cars, **mechanic calls** (`/mechaniccall`), **invoices**, **flatbed towing**, **mechanic radial menu**
+- **NPC customers** with damaged cars, **mechanic calls** (`/mechanic_call`), **invoices**, **flatbed towing**, **mechanic radial menu**
+- **Rig lab** (`/mechanic_rig`): move every prop in the hands, try every work animation and sound, save it for everyone
 - Discord logs with 12 categories, permissions per action, request security
 - 6 layouts, accent colours and a custom logo
 - Languages: Hungarian, English
@@ -48,24 +54,29 @@ A full mechanic workshop system for FiveM. Workshops, points, prices, engines an
 ## Requirements
 
 - [oxmysql](https://github.com/overextended/oxmysql)
-- bxnde-bridge 0.28.0 or newer
+- bxnde-bridge 0.30.0 or newer (and bxnde-interface 0.7.0 for the 3D texts)
+- bxnde-mechanic-creator-props (the props of the script)
 - A framework: QBCore, Qbox, ESX or qs-core
 - OneSync
 
 ## Installation
 
 1. Put the folder in your resources, for example `resources/[bxnde]/bxnde-mechanic-creator`. Keep the folder name.
-2. `server.cfg`, after the framework:
+2. `server.cfg`, after the framework and the inventory:
    ```cfg
    ensure oxmysql
+   # lets the bridge create the items and their images in your inventory (ox_inventory, qs-inventory or qb-inventory)
+   add_filesystem_permission bxnde-bridge write ox_inventory
    ensure bxnde-bridge
+   ensure bxnde-mechanic-creator-props
    ensure bxnde-mechanic-creator
    ```
-3. Create the items in your inventory (names can be changed on the Items page): `mechanic_tablet`, `repairkit`, `advancedrepairkit`,
-   `tyre_kit`, `duct_tape`, `sponge`, `nitrous_bottle`, `obd_scanner`, `light_controller`, `stance_kit`, `tyre`; the wear parts
-   `engine_oil`, `spark_plug`, `air_filter`, `brake_pad`, `clutch_kit`, `car_battery`, `coolant`, `suspension_part`, `gearbox_oil`;
-   and the crafting materials `metalscrap`, `steel`, `aluminium`, `plastic`, `rubber`, `electronics`.
-4. Open `/mechaniccreator` in game, make a workshop and place its points.
+3. Start the server. The script creates its 26 items (with images) in your inventory by itself and tells you in the console
+   when the inventory needs a restart to load them. Turn it off on the Items page of `/mechanic_config` if you add items by hand
+   (the images are in the `items` folder).
+4. Open `/mechanic_config` → **Self check**: it lists what is still missing (items, props, workshop points, jobs, Discord webhooks)
+   with a fix button where possible. Staff with config rights also get a notice when they join while something is wrong.
+5. Open `/mechanic_creator` in game, make a workshop and place its points.
 
 The tables are created by the script: `bxnde_mechanic_creator_settings`, `bxnde_mechanic_creator_shops`, `bxnde_mechanic_creator_vehicles`,
 `bxnde_mechanic_creator_orders`, `bxnde_mechanic_creator_history`, `bxnde_mechanic_creator_ledger`.
@@ -74,9 +85,11 @@ The tables are created by the script: `bxnde_mechanic_creator_settings`, `bxnde_
 
 | Command | What it does |
 |---|---|
-| `/mechaniccreator` | Settings and workshops |
-| `/mechanictablet` | Mechanic tablet |
-| `/mechaniccall` | Call a mechanic |
+| `/mechanic_config` | Settings, self check |
+| `/mechanic_creator` | Workshops and their points |
+| `/mechanic_rig` | Prop and animation lab |
+| `/mechanic_tablet` | Mechanic tablet |
+| `/mechanic_call` | Call a mechanic |
 | `/fixvehicle` | Admin: repairs the vehicle you sit in and resets its wear |
 | `bxnde-mechanic-creator:resetperms` | Server console: resets the permissions |
 
@@ -87,7 +100,7 @@ Every chat command can be renamed in the panel. The `bxnde-mechanic-creator.admi
 ```lua
 local mc = exports['bxnde-mechanic-creator']
 mc:GetSettings()                       -- copy of the settings
-mc:OpenSettings(src)                   -- opens /mechaniccreator (permission is checked)
+mc:OpenSettings(src)                   -- opens /mechanic_config (permission is checked)
 mc:OpenTablet(src)                     -- opens the tablet
 mc:GetShops()                          -- list of { id, label, mode, center }
 mc:GetShop(id)                         -- full workshop data
